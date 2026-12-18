@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fewer · Two Pointers & Sliding Window</title><link rel="stylesheet" href="style.css">
+<body><!-- AI-assisted teaching example · ChatGPT -->
+<header><div class="wrap"><button id="brand"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="336" height="200" viewBox="0 0 336 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Fewer / Symbol" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M4 200C1.19209e-07 200 -0.666667 197.333 2 192L90 12C91.3333 8 94 6 98 6H154C158 6 158.667 8.66667 156 14L68 194C66.6667 198 64 200 60 200H4ZM98 200C94 200 93.3333 197.333 96 192L184 12C185.333 8 188 6 192 6H248C252 6 252.667 8.66667 250 14L162 194C160.667 198 158 200 154 200H98Z" fill="#5146E5"/>
+<path id="Vector_2" d="M294 84C317.196 84 336 65.196 336 42C336 18.804 317.196 0 294 0C270.804 0 252 18.804 252 42C252 65.196 270.804 84 294 84Z" fill="#00B99A"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="336" height="200" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</button><button id="motion" title="Toggle animations">Motion on</button></div></header>
+<main class="wrap">
+<section id="home">
+<h1>Fewer steps.<br><em>Same result.</em></h1>
+<p>Can two book prices add up to ₼16? Compare two ways to find a pair.</p>
+<div class="board">
+<div class="line"><b>Target ₼16</b><span>7 prices · Sorted low to high</span><button id="replay" class="primary">Replay ↻</button></div>
+<div id="race"></div>
+<div class="line"><strong id="answer"></strong><b id="difference"></b><button id="explore">Explore steps →</button></div></div>
+<p class="by">Two Pointers &amp; Sliding Window &nbsp; · &nbsp; Qumral Cəfərli &nbsp; · &nbsp; DSA 15</p>
+</section>
+<section><small>01 / THE IDEA</small><h2>Why move just one side?</h2>
+<p>A pointer is an index, like a finger on a price tag. Start at the two ends. Keep all possible answers between your fingers. [2]</p>
+<div class="board"><div id="idea"></div><strong>2 + 12 = 14</strong> &nbsp; Stop. We found two different books.</div>
+<p>With a budget of ₼14, even the cheapest book plus ₼16 cost too much. So ₼16 could never work. If the sum is too small, even the highest remaining price cannot help the left book. Move left forward.</p>
+<p>Order matters. On [3, 1, 2] with target 3, the same rule drops 2 and misses 1 + 2.</p></section>
+<section><small>02 / INTERACTIVE EXAMPLE</small><h2>Find the pair</h2>
+<p>For the original list, try 14 for a quick match, 16 for both moves, or 15 for a longer search. Try 30 for no match.</p>
+<div class="fields"><label>Sorted prices · 5–10 integers<input id="data" value="2, 4, 5, 7, 9, 12, 16"></label><label>Size<select id="size"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button id="random">Randomize</button><label>Target ₼ <input id="target" type="number" value="16" min="0" max="198" step="1" required></label></div>
+<div class="board" id="pair"></div><div id="metrics"></div></section>
+<section><small>03 / SLIDING WINDOW</small><h2>Which days were busiest?</h2>
+<p>Each number is one day’s sales. Find the highest total over consecutive days. Both boundaries move right. Keep the overlap, subtract the day leaving and add the new day. [2, 3]</p>
+<label>Days per window <select id="width"></select></label>
+<div class="board" id="windowLab"></div></section>
+<section><small>04 / STRINGS</small><h2>When the width can change</h2>
+<p>Find the longest stretch of letters with no repeats. Extend the right edge by one letter. If a letter repeats, remove letters from the left until the window is valid again.</p>
+<div class="board" id="letters"></div>
+<p>Keep a set of active letters. Each letter enters once and leaves at most once. With average constant-time set operations, this takes O(n) expected time and O(min(n, alphabet size)) extra space.</p></section>
+<section><small>05 / PYTHON 3</small><h2>Read the implementation</h2>
+<button id="first">Pair search</button> <button id="second">Window sum</button>
+<button id="copy">Copy code</button><pre id="code"></pre><strong id="output"></strong>
+<p>The browser runs the same logic in JavaScript. Run <code>python patterns.py</code> for both Python examples.</p></section>
+<section><small>06 / COMPLEXITY</small><h2>How much work?</h2>
+<p>For seven prices, checking every pair can take 21 sums. Moving inward takes at most six. For n items the limits are n(n − 1)/2 and n − 1. [1, 2]</p>
+<div style="overflow:auto"><table><tr><th>Method</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space*</th></tr>
+<tr><td>All pairs</td><td>O(1)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
+<tr><td>Sorted pair</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Recount windows</td><td colspan="3">O((n − k + 1) × k)</td><td>O(1)</td></tr>
+<tr><td>Rolling sum</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr></table></div>
+<p>*All cases, for the algorithms alone. A few variables suffice. Pair searches can hit immediately. Average estimates assume a constant chance of no match, forcing a full search. Sorting first can raise total time to O(n log n).</p>
+<p>For valid k, the first sum reads k values and the remaining n − k updates each take constant time. Recounting with a loop can be quadratic when k is near n/2. For fixed k, both are linear.</p><div class="board"><label>Worst-case checks · n = <output id="n"></output><input type="range" min="3" max="100" value="10" id="scale"></label><div id="bars"></div></div></section>
+<section><small>07 / APPLICATIONS</small><h2>Where the patterns appear</h2>
+<div class="board"><strong>Audio smoothing</strong><p>Python’s collections documentation shows a moving average with a deque. For readings 4, 2, 7, the average is 13/3. When 1 arrives, drop 4. The new average is 10/3. A live stream needs O(k) storage for outgoing readings. [3]</p>
+<strong>Data analysis</strong><p>In pandas, sales.rolling(3).sum() gives totals for three adjacent rows. Our demo also keeps the largest total. [4]</p></div>
+<p>For unsorted prices, a hash set can store earlier prices and check for target − price before each insertion. Expected time is O(n), with O(n) extra space. The sorted scan needs only two indices and a sum.</p></section>
+<section><small>08 / SELF-CHECK</small><h2>Can you predict the move?</h2><div id="quiz"></div></section>
+<section><small>09 / REFERENCES</small><h2>Sources</h2>
+<ol><li><a href="https://runestone.academy/ns/books/published/pythonds3/AlgorithmAnalysis/BigONotation.html">Miller &amp; Ranum et al. · Problem Solving with Algorithms and Data Structures Using Python, 3rd ed., §2.3</a> — course textbook, growth rates.</li>
+<li><a href="https://usaco.guide/silver/two-pointers">USACO Guide · Two Pointers</a> — opposite ends and moving ranges.</li>
+<li><a href="https://docs.python.org/3/library/collections.html#deque-recipes">Python documentation · deque recipes</a> — moving average.</li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html">pandas · Series.rolling</a> — rolling calculations.</li></ol>
+<p>One question to take away — what can we safely discard, and what can we reuse?</p></section>
+</main><footer><button id="back">← Previous</button><span id="count"></span><progress max="10" value="1"></progress><button id="next">Next →</button></footer>
+<script src="app.js"></script></body></html>
