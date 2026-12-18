@@ -21,13 +21,20 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <div class="line"><b>Target ₼16</b><span>7 prices · Sorted low to high</span><button id="replay" class="primary">Replay ↻</button></div>
 <div id="race"></div>
 <div class="line"><strong id="answer"></strong><b id="difference"></b><button id="explore">Explore steps →</button></div></div>
-<p class="by">Two Pointers &amp; Sliding Window &nbsp; · &nbsp; Qumral Cəfərli &nbsp; · &nbsp; DSA 15</p>
+<p class="by">Two Pointers &amp; Sliding Window &nbsp; · &nbsp; Qumral Cəfərli</p>
 </section>
-<section><small>01 / THE IDEA</small><h2>Why move just one side?</h2>
-<p>A pointer is an index, like a finger on a price tag. Start at the two ends. Keep all possible answers between your fingers. [2]</p>
-<div class="board"><div id="idea"></div><strong>2 + 12 = 14</strong> &nbsp; Stop. We found two different books.</div>
-<p>With a budget of ₼14, even the cheapest book plus ₼16 cost too much. So ₼16 could never work. If the sum is too small, even the highest remaining price cannot help the left book. Move left forward.</p>
-<p>Order matters. On [3, 1, 2] with target 3, the same rule drops 2 and misses 1 + 2.</p></section>
+<section><small>01 / THE IDEA</small><h2>Which two books cost exactly ₼14?</h2>
+<p>The prices go from lowest to highest. A pointer marks a position in the list. Put L on the cheapest book and R on the most expensive one.</p>
+<div class="board">
+<b>1 · Try the two ends</b><p>₼2 + ₼16 = ₼18. Even with the cheapest book, the total is too high. We can rule out ₼16. Move R one place to the left.</p>
+<div class="row"><div class="cell">0<b class="l">2</b>L ↑</div><div class="cell">1<b class="">4</b>&nbsp;</div><div class="cell">2<b class="">5</b>&nbsp;</div><div class="cell">3<b class="">7</b>&nbsp;</div><div class="cell">4<b class="">9</b>&nbsp;</div><div class="cell">5<b class="">12</b>&nbsp;</div><div class="cell">6<b class="r">16</b>R ↑</div></div>
+<b>2 · Keep L on ₼2 and try ₼12</b><p><strong>₼2 + ₼12 = ₼14.</strong> We found a pair, so we stop.</p>
+<div id="idea"></div></div>
+<details><summary style="cursor:pointer"><b>What if the sum is too small?</b></summary>
+<p>Imagine we need ₼20. Even ₼2 + ₼16 gives only ₼18. No other book costs more than ₼16, so ₼2 cannot work. Move L from ₼2 to ₼4. Now ₼4 + ₼16 = ₼20.</p></details>
+<details><summary style="cursor:pointer"><b>Why must the prices be sorted?</b></summary>
+<p>Try ₼3, ₼1, ₼2 in that order. Our target is ₼3. The two ends give ₼3 + ₼2 = ₼5. Moving R left would remove ₼2 and miss the answer, ₼1 + ₼2. Sorting puts the cheapest book first, so we can trust the rule.</p></details>
+<p><small>Source · <a href="https://usaco.guide/silver/two-pointers" target="_blank" rel="noopener">USACO Guide — Two Pointers</a></small></p></section>
 <section><small>02 / INTERACTIVE EXAMPLE</small><h2>Find the pair</h2>
 <p>For the original list, try 14 for a quick match, 16 for both moves, or 15 for a longer search. Try 30 for no match.</p>
 <div class="fields"><label>Sorted prices · 5–10 integers<input id="data" value="2, 4, 5, 7, 9, 12, 16"></label><label>Size<select id="size"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button id="random">Randomize</button><label>Target ₼ <input id="target" type="number" value="16" min="0" max="198" step="1" required></label></div>
