@@ -1,4 +1,3 @@
-// AI-assisted teaching example · ChatGPT
 const $ = id => document.getElementById(id);
 const pages = [...document.querySelectorAll('section')];
 const nav = document.querySelector('nav');
@@ -192,7 +191,7 @@ $('width').onchange=slide;
 slide();
 const letters=[...'ABCBD'];
 play('letters',[[0,0,'Start with A. Best length: 1.'],[0,1,'Add B. Best: 2.'],[0,2,'Add C. Best: 3.'],[0,3,'A second B enters. This window is invalid.'],[1,3,'Remove A. B still repeats.'],[2,3,'Remove the first B. CB is valid.'],[2,4,'Add D. CBD ties ABC. Best length: 3.']].map(([l,r,msg])=>diagram(letters,l,r,true)+msg));
-const examples=["# AI-assisted teaching example (ChatGPT).\ndef pair(a, target):\n    # Input must be sorted from low to high.\n    left, right = 0, len(a) - 1\n    while left < right:\n        total = a[left] + a[right]\n        if total == target:\n            return a[left], a[right]\n        if total < target:\n            left += 1  # Even the largest partner was too small.\n        else:\n            right -= 1  # Even the smallest partner was too large.\n    return None  # No two distinct positions remain.\n\nprint(pair([2, 4, 5, 7, 9, 12, 16], 14))", "def best_sum(a, k):\n    # Find the largest sum of k consecutive values.\n    if not 1 <= k <= len(a):\n        raise ValueError(\"Invalid window size\")\n    total = 0\n    for i in range(k):\n        total += a[i]\n    best = total  # The first window may be negative.\n    for i in range(k, len(a)):\n        total = total - a[i - k] + a[i]\n        best = max(best, total)\n    return best\n\nprint(best_sum([4, 2, 7, 1, 8, 3, 5], 3))"];
+const examples=["def pair(a, target):\n    # Input must be sorted from low to high.\n    left, right = 0, len(a) - 1\n    while left < right:\n        total = a[left] + a[right]\n        if total == target:\n            return a[left], a[right]\n        if total < target:\n            left += 1  # Even the largest partner was too small.\n        else:\n            right -= 1  # Even the smallest partner was too large.\n    return None  # No two distinct positions remain.\n\nprint(pair([2, 4, 5, 7, 9, 12, 16], 14))", "def best_sum(a, k):\n    # Find the largest sum of k consecutive values.\n    if not 1 <= k <= len(a):\n        raise ValueError(\"Invalid window size\")\n    total = 0\n    for i in range(k):\n        total += a[i]\n    best = total  # The first window may be negative.\n    for i in range(k, len(a)):\n        total = total - a[i - k] + a[i]\n        best = max(best, total)\n    return best\n\nprint(best_sum([4, 2, 7, 1, 8, 3, 5], 3))"];
 function example(i){
   $('code').innerHTML=examples[i].split('\n').map((line,index)=>{
     const escaped=line.replaceAll('&','&amp;').replaceAll('<','&lt;');

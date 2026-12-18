@@ -1,4 +1,3 @@
-# AI-assisted teaching example (ChatGPT).
 def pair(a, target):
     # Input must be sorted from low to high.
     left, right = 0, len(a) - 1
