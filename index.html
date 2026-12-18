@@ -39,10 +39,13 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 
 <div class="fields"><label>Sorted prices · 5–10 integers<input id="data" value="2, 4, 5, 7, 9, 12, 16"></label><label>Size<select id="size"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button id="random">Randomize</button><label>Target ₼ <input id="target" type="number" value="16" min="0" max="198" step="1" required></label></div>
 <div class="board" id="pair"></div><div id="metrics"></div></section>
-<section><small>03 / SLIDING WINDOW</small><h2>Which days were busiest?</h2>
-<p>Each number is one day’s sales. Find the highest total over consecutive days. Both boundaries move right. Keep the overlap, subtract the day leaving and add the new day. [2, 3]</p>
+<section><small>03 / SLIDING WINDOW</small><h2>When did the bookshop sell the most books?</h2>
+<p>We just helped a customer choose two books. Now the same bookshop wants to know which three days in a row had the most sales. Each number below shows how many books the shop sold that day.</p>
+<p>The first three days form our <b>window</b>. The shop sold 4 + 2 + 7 = <b>13 books</b>. Press <b>Step →</b> to move from days 1–3 to days 2–4.</p>
+<p>Days 2 and 3 stay in the window. Subtract the 4 books from day 1 and add the 1 book from day 4. The new total is <b>13 − 4 + 1 = 10</b>. Keep sliding one day at a time and watch <b>Best so far</b> for the highest total.</p>
 <label>Days per window <select id="width"></select></label>
-<div class="board" id="windowLab"></div></section>
+<div class="board" id="windowLab"></div>
+<p><small>Sources · <a href="https://usaco.guide/silver/two-pointers" target="_blank" rel="noopener">USACO Guide — Two Pointers</a> · <a href="https://docs.python.org/3/library/collections.html#deque-recipes" target="_blank" rel="noopener">Python — deque recipes</a></small></p></section>
 <section><small>04 / STRINGS</small><h2>When the width can change</h2>
 <p>Find the longest stretch of letters with no repeats. Extend the right edge by one letter. If a letter repeats, remove letters from the left until the window is valid again.</p>
 <div class="board" id="letters"></div>
