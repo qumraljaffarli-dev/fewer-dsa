@@ -46,8 +46,11 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <label>Days per window <select id="width"></select></label>
 <div class="board" id="windowLab"></div>
 <p><small>Sources · <a href="https://usaco.guide/silver/two-pointers" target="_blank" rel="noopener">USACO Guide — Two Pointers</a> · <a href="https://docs.python.org/3/library/collections.html#deque-recipes" target="_blank" rel="noopener">Python — deque recipes</a></small></p></section>
-<section><small>04 / STRINGS</small><h2>When the width can change</h2>
-<p>Find the longest stretch of letters with no repeats. Extend the right edge by one letter. If a letter repeats, remove letters from the left until the window is valid again.</p>
+<section><small>04 / STRINGS</small><h2>How many letters in a row can we read without a repeat?</h2>
+<p>In the bookshop example, the window always covered three days. Now it covers letters, and its size can change. Our goal is to find the longest group of letters in a row where each letter appears only once.</p>
+<p>Press <b>Step →</b> to follow <b>ABCBD</b>. Start with A and add one letter at a time on the right. The window grows from <b>A</b> to <b>AB</b> to <b>ABC</b>.</p>
+<p>The next B gives us <b>ABCB</b>. Now B appears twice. Remove A from the left. We still have two Bs in <b>BCB</b>, so remove the first B too. That leaves <b>CB</b>. Add D on the right to get <b>CBD</b>.</p>
+<p>Both <b>ABC</b> and <b>CBD</b> have three different letters in a row. The longest length is <b>3</b>.</p>
 <div class="board" id="letters"></div>
 <p>Keep a set of active letters. Each letter enters once and leaves at most once. With average constant-time set operations, this takes O(n) expected time and O(min(n, alphabet size)) extra space.</p></section>
 <section><small>05 / PYTHON 3</small><h2>Read the implementation</h2>
