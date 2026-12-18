@@ -52,7 +52,7 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <p>The next B gives us <b>ABCB</b>. Now B appears twice. Remove A from the left. We still have two Bs in <b>BCB</b>, so remove the first B too. That leaves <b>CB</b>. Add D on the right to get <b>CBD</b>.</p>
 <p>Both <b>ABC</b> and <b>CBD</b> have three different letters in a row. The longest length is <b>3</b>.</p>
 <div class="board" id="letters"></div>
-<p>Keep a set of active letters. Each letter enters once and leaves at most once. With average constant-time set operations, this takes O(n) expected time and O(min(n, alphabet size)) extra space.</p></section>
+<details><summary style="cursor:pointer"><b>How do we spot a repeated letter?</b></summary><p>Imagine writing down the letters in the window. When we reach the second B, we can see that B is already on our list. In Python, we use a <b>set</b> to keep track of these letters. This lets us check for a repeat without reading the whole window again.</p></details></section>
 <section><small>05 / PYTHON 3</small><h2>Read the implementation</h2>
 <button id="first">Pair search</button> <button id="second">Window sum</button>
 <button id="copy">Copy code</button><pre id="code"></pre><strong id="output"></strong>
