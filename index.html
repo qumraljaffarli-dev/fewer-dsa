@@ -61,25 +61,63 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <div class="result"><b>Output</b><pre id="output" aria-live="polite"></pre></div>
 <details id="reference"><summary>Reference solution</summary><pre id="code"></pre></details>
 </section>
-<section><small>06 / COMPLEXITY</small><h2>How much work?</h2>
-<p>For seven prices, checking every pair can take 21 sums. Moving inward takes at most six. For n items the limits are n(n − 1)/2 and n − 1. [1, 2]</p>
-<div style="overflow:auto"><table><tr><th>Method</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space*</th></tr>
-<tr><td>All pairs</td><td>O(1)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
-<tr><td>Sorted pair</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
-<tr><td>Recount windows</td><td colspan="3">O((n − k + 1) × k)</td><td>O(1)</td></tr>
-<tr><td>Rolling sum</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr></table></div>
-<p>*All cases, for the algorithms alone. A few variables suffice. Pair searches can hit immediately. Average estimates assume a constant chance of no match, forcing a full search. Sorting first can raise total time to O(n log n).</p>
-<p>For valid k, the first sum reads k values and the remaining n − k updates each take constant time. Recounting with a loop can be quadratic when k is near n/2. For fixed k, both are linear.</p><div class="board"><label>Worst-case checks · n = <output id="n"></output><input type="range" min="3" max="100" value="10" id="scale"></label><div id="bars"></div></div></section>
-<section><small>07 / APPLICATIONS</small><h2>Where the patterns appear</h2>
-<div class="board"><strong>Audio smoothing</strong><p>Python’s collections documentation shows a moving average with a deque. For readings 4, 2, 7, the average is 13/3. When 1 arrives, drop 4. The new average is 10/3. A live stream needs O(k) storage for outgoing readings. [3]</p>
-<strong>Data analysis</strong><p>In pandas, sales.rolling(3).sum() gives totals for three adjacent rows. Our demo also keeps the largest total. [4]</p></div>
-<p>For unsorted prices, a hash set can store earlier prices and check for target − price before each insertion. Expected time is O(n), with O(n) extra space. The sorted scan needs only two indices and a sum.</p></section>
-<section><small>08 / SELF-CHECK</small><h2>Can you predict the move?</h2><div id="quiz"></div></section>
-<section><small>09 / REFERENCES</small><h2>Sources</h2>
-<ol><li><a href="https://runestone.academy/ns/books/published/pythonds3/AlgorithmAnalysis/BigONotation.html">Miller &amp; Ranum et al. · Problem Solving with Algorithms and Data Structures Using Python, 3rd ed., §2.3</a> — course textbook, growth rates.</li>
-<li><a href="https://usaco.guide/silver/two-pointers">USACO Guide · Two Pointers</a> — opposite ends and moving ranges.</li>
-<li><a href="https://docs.python.org/3/library/collections.html#deque-recipes">Python documentation · deque recipes</a> — moving average.</li>
-<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html">pandas · Series.rolling</a> — rolling calculations.</li></ol>
-<p>One question to take away — what can we safely discard, and what can we reuse?</p></section>
+<section class="lesson"><small>06 / COMPARISON</small>
+<h2>How many pairs do we need to check?</h2>
+<p>Remember the seven books on the home page? We found ₼4 + ₼12 = ₼16 after <b>10 checks</b> with all pairs and <b>3 checks</b> with two pointers. What if no pair works?</p>
+<div class="board compare">
+<div class="spread"><b>Maximum checks for sorted prices</b><label>Books <output id="n" for="scale">7</output></label></div>
+<input type="range" min="3" max="100" value="7" id="scale" aria-label="Number of books">
+<div id="bars" aria-live="polite"></div>
+<div class="spread"><span id="saved"></span><button id="seven">Back to 7 books</button></div>
+</div>
+<details><summary>Why 21 and 6 for seven books?</summary>
+<p>Pair the first book with the other six. The second book has five new partners left. Keep going and you get <b>6 + 5 + 4 + 3 + 2 + 1 = 21</b> different pairs.</p>
+<p>With two pointers, each failed check rules out one book. After six misses only one book remains. We need two, so we stop.</p></details>
+<details><summary>How does the sliding window save work?</summary>
+<p>To move from days 1–3 to days 2–4, we keep the sales from days 2 and 3. We only subtract 4 and add 1. Even for a 30-day window, each move still needs just one subtraction and one addition.</p></details>
+<details><summary>Big O · Time and extra memory</summary>
+<p>Big O describes how the work grows. Here <b>n</b> is the number of items and <b>k</b> is the window size. O(1) stays constant. O(n) grows in proportion to n. O(n²) grows about four times as much when n doubles.</p>
+<div class="cost"><table><thead><tr><th>Method</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th></tr></thead>
+<tbody><tr><td>All pairs</td><td>O(1)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
+<tr><td>Two pointers</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Sliding sum</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr></tbody></table></div>
+<p><b>Pair search.</b> The first check may work. If no pair works, all pairs checks n(n − 1)/2 sums. Two pointers checks n − 1. The averages assume a fixed chance of no match as n grows. Sorting first can add O(n log n) time.</p>
+<p><b>Window sum.</b> We add k numbers once, then slide n − k times. Repeating the whole sum costs O((n − k + 1) × k). Both methods are linear for k = 3, but recounting can be quadratic when k is near n/2.</p>
+<p><b>Memory.</b> The three reference methods use a fixed number of extra variables in every case. This excludes the input and animation history. A Python slice such as <code>a[:k]</code> makes an extra copy of k items.</p>
+<p><b>Letters.</b> Each position enters once and leaves at most once. With average constant-time set operations, the scan takes O(n) expected time. The set holds at most one copy of each letter, so its space is O(min(n, alphabet size)).</p></details>
+<p class="credit">Sources · <a href="https://runestone.academy/ns/books/published/pythonds3/AlgorithmAnalysis/BigONotation.html">Big O notation</a> · <a href="https://usaco.guide/silver/two-pointers">Two pointers</a></p>
+</section>
+<section class="lesson"><small>07 / REAL-WORLD USES</small>
+<h2>Where else can we use these ideas?</h2>
+<p>The bookshop has two more jobs. One changes the order of books. The other tracks sales as each day ends.</p>
+<div class="duo">
+<div class="board"><small>TWO POINTERS</small><h3>Reverse a reading list</h3>
+<p>A reader wants the last book first. Swap the books at the two ends, then move both pointers inward.</p>
+<div id="shelf" aria-live="polite"></div>
+<button id="swap">Swap A and D</button>
+<p>Python’s <code>list.reverse()</code> uses this idea in CPython. Here we swap both ends. In our price search, we move one end after each miss.</p></div>
+<div class="board"><small>SLIDING WINDOW</small><h3>Track the last three days</h3>
+<p>Each evening, the owner wants a new three-day total. Yesterday’s two most recent days still count today.</p>
+<div id="days" aria-live="polite"></div>
+<button id="tomorrow">Next day →</button>
+<p>In pandas, <code>sales.rolling(3).sum()</code> gives each three-day total. Our Python example also keeps the highest one.</p></div>
+</div>
+<details><summary>What if the book prices are in random order?</summary><p>For a ₼16 budget, a ₼12 book needs a ₼4 partner. Check whether you have already seen ₼4, then save ₼12 for later. A set makes this search fast on average, but it may need to store every price. Two pointers use less extra memory when the prices are already sorted.</p></details>
+<p class="credit">Sources · <a href="https://chromium.googlesource.com/external/github.com/python/cpython/+/4d31d19a1df0a6e658e6a320cde8355f5f6ea27b/Objects/listobject.c">CPython list operations</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html">pandas rolling windows</a></p>
+</section>
+<section class="lesson"><small>08 / SELF-CHECK</small><h2>What would you do next?</h2>
+<div class="board" id="quiz"><div class="spread"><b id="position"></b><strong id="points"></strong></div>
+<div id="track" aria-hidden="true"></div><div id="prompt"></div><div id="choices"></div>
+<div id="feedback" role="status"></div><div class="spread"><button id="retry">Restart quiz</button><button class="primary" id="advance">Next question →</button></div></div></section>
+<section class="lesson"><small>09 / SOURCES</small><h2>Two ideas to remember</h2>
+<div class="duo recap"><div><b>Two pointers</b><br>Rule out one price that cannot work.</div><div><b>Sliding window</b><br>Keep what the next group still needs.</div></div>
+<h3>Sources and further reading</h3>
+<div class="reading">
+<a href="https://runestone.academy/ns/books/published/pythonds3/AlgorithmAnalysis/BigONotation.html"><b>Course textbook · §2.3, Big O Notation</b><span>Miller, Ranum &amp; collaborators · Problem Solving with Algorithms and Data Structures Using Python, 3rd edition</span></a>
+<a href="https://usaco.guide/silver/two-pointers"><b>USACO Guide · Two Pointers</b><span>Why the pointers move and how a sliding window works.</span></a>
+<a href="https://docs.python.org/3/library/collections.html#deque-recipes"><b>Python documentation · deque recipes</b><span>A moving average that drops the oldest value and adds a new one.</span></a>
+<a href="https://chromium.googlesource.com/external/github.com/python/cpython/+/4d31d19a1df0a6e658e6a320cde8355f5f6ea27b/Objects/listobject.c"><b>CPython · listobject.c</b><span>Search for reverse_slice to see how Python swaps items from both ends.</span></a>
+<a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html"><b>pandas documentation · Series.rolling</b><span>Examples of sums over consecutive rows of data.</span></a>
+</div></section>
 </main><footer><button id="back">← Previous</button><span id="count"></span><progress max="10" value="1"></progress><button id="next">Next →</button></footer>
 <script src="skulpt-source.js"></script><script src="app.js"></script></body></html>

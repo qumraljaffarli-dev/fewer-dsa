@@ -181,12 +181,6 @@ function slide(){
   }
   play('windowLab',frames);
 }
-$('scale').oninput=()=>{
-  const n=Number($('scale').value);
-  $('n').textContent=n;
-  $('bars').innerHTML=['All pairs · '+n*(n-1)/2,'Two pointers · '+(n-1)].map((s,i)=>'<p>'+s+'</p><div style="height:12px;border-radius:6px;background:'+(i?'#00b99a':'#5146e5')+';width:'+(i?200/n:100)+'%"></div>').join('');
-};
-$('scale').oninput();
 $('width').onchange=slide;
 slide();
 const letters=[...'ABCBD'];
@@ -296,27 +290,86 @@ $('run').onclick = () => {
   } catch (error) { finish(String(error)); }
 };
 example(0);
+// Worst-case counts for a sorted list with no matching pair.
+function compare(){
+  const n=Number($('scale').value);
+  const pairs=n*(n-1)/2, moves=n-1;
+  $('n').textContent=n;
+  $('bars').innerHTML=['All pairs','Two pointers'].map((label,i)=>{
+    const count=i?moves:pairs;
+    return '<div class="spread"><b>'+label+'</b><b>'+count+' checks</b></div><div class="rail"><div style="width:'+100*count/pairs+'%"></div></div>';
+  }).join('');
+  $('saved').textContent=(pairs-moves)+' fewer checks with two pointers';
+}
+$('scale').oninput=compare;
+$('seven').onclick=()=>{$('scale').value=7;compare()};
+compare();
+
+let turn=0,day=3;
+function tiles(values,active){
+  return '<div class="tiles">'+values.map((v,i)=>'<b class="'+(active.includes(i)?'hit':'')+'">'+v+'</b>').join('')+'</div>';
+}
+function shelf(){
+  const orders=['ABCD','DBCA','DCBA'];
+  $('shelf').innerHTML=tiles([...orders[turn]],[[0,3],[1,2],[0,1,2,3]][turn])+
+    '<p>'+['Start with the first and last books.','Now swap the middle two books.','The reading order is reversed.'][turn]+'</p>';
+  $('swap').textContent=['Swap A and D','Swap B and C','Reset list'][turn];
+}
+function days(){
+  const group=sales.slice(day-3,day);
+  $('days').innerHTML=tiles(sales,[day-3,day-2,day-1])+'<p>Days '+(day-2)+'–'+day+' · '+group.join(' + ')+' = <b>'+group.reduce((a,b)=>a+b,0)+' books</b></p>';
+  $('tomorrow').textContent=day===7?'Reset week':'Next day →';
+}
+$('swap').onclick=()=>{turn=(turn+1)%3;shelf()};
+$('tomorrow').onclick=()=>{day=day===7?3:day+1;days()};
+shelf();days();
+
 const questions=[
- ['The sorted pair sum is too small. What moves?',['R left','L right','Both'],1,'The left price already failed with its largest partner.'],
- ['Why use left < right?',['Avoid reusing an item','Skip equal values'],0,'Two equal prices are fine at different indices.'],
- ['A window totals 13. Remove 4 and add 1. New total?',['18','16','10'],2,'13 − 4 + 1 = 10.'],
- ['At most how many pair sums for 7 sorted prices?',['21','6','7'],1,'The gap starts at six and shrinks after every miss.'],
- ['Which is a valid window with no repeated letters?',['BCB','CBD'],1,'CBD has three different letters.']
+ ['Two pointers','The target is ₼14. We have ₼2 + ₼16 = ₼18. Which price can we rule out?',prices,[0,6],['₼2','₼16','Both prices'],1,'Even the cheapest book costs too much together with the ₼16 book. Keep ₼2 and try ₼12.'],
+ ['Two pointers','The target is now ₼16. Our remaining prices run from ₼2 to ₼12. Their sum is ₼14. What should we do?',prices.slice(0,6),[0,5],['Move L to ₼4','Move R to ₼9','Stop searching'],0,'Even the largest remaining price is too small with ₼2. Moving L gives ₼4 + ₼12 = ₼16.'],
+ ['Sliding window','Days 1–3 total 13 books. What is the total for days 2–4?',sales,[1,2,3],['9','14','10'],2,'Day 1 leaves and day 4 enters. The new total is 13 − 4 + 1 = 10.'],
+ ['Strings','The second B just entered. What remains after we remove letters from the left until no letter repeats?',[...'ABCB'],[1,3],['BCB','CB','ABC'],1,'Removing A leaves BCB. Remove the first B as well and only CB remains.'],
+ ['Comparison','No pair adds up to ₼30. How many pairs will two pointers check before they meet?',prices,[0,6],['6','7','21'],0,'Each miss removes one book. After six misses only one is left. Checking every possible pair would take 21 checks.']
 ];
-const score=document.createElement('strong'), correct=new Set();
-$('quiz').append(score);
-function refresh(){score.textContent=correct.size+' / 5 correct';}
-refresh();
-questions.forEach(([q,answers,key,why],i)=>{
-  const item=document.createElement('article'), note=document.createElement('div');
-  item.innerHTML='<p>'+(i+1)+'. '+q+'</p>';
-  note.setAttribute('aria-live','polite');
-  answers.forEach((answer,j)=>button(item,answer,()=>{
-    item.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('active',n===j));
-    if(j===key) correct.add(i); else correct.delete(i);
-    note.textContent=(j===key?'✓ Correct. ':'Try again. ')+why;
-    refresh();
-  }));
-  item.append(note);
-  $('quiz').append(item);
-});
+let current=0;
+const picks=[];
+function renderQuiz(){
+  const done=current===questions.length;
+  const total=picks.filter((v,i)=>v===questions[i][5]).length;
+  $('position').textContent=done?'Quiz complete':'Question '+(current+1)+' of 5';
+  $('points').textContent=total+' / 5 correct';
+  $('track').innerHTML=questions.map((q,i)=>'<span class="'+(i<picks.length?(picks[i]===q[5]?'right':'wrong'):i===current?'now':'')+'"></span>').join('');
+  $('choices').replaceChildren();
+  $('feedback').textContent='';
+  $('advance').hidden=done;
+  if(done){
+    $('prompt').innerHTML='<h3>'+(total===5?'All five correct!':'Review the missed questions')+'</h3>';
+    questions.forEach(([topic,q,values,active,answers,key,why],i)=>{
+      if(picks[i]!==key) $('prompt').innerHTML+='<p><b>'+ (i+1)+'. '+topic+'</b> · '+why+'</p>';
+    });
+    if(total===5) $('prompt').innerHTML+='<p>Can you explain why 70% fewer checks does not always mean 70% less time?</p>';
+    return;
+  }
+  const [topic,q,values,active,answers,key,why]=questions[current];
+  $('prompt').innerHTML='<small>'+topic+'</small><h3>'+q+'</h3>'+tiles(values,active);
+  $('advance').disabled=picks.length<=current;
+  $('advance').textContent=current===4?'See results →':'Next question →';
+  answers.forEach((answer,i)=>{
+    const b=button($('choices'),answer,()=>{
+      if(picks.length>current)return;
+      picks.push(i);
+      renderQuiz();
+      $('advance').focus({preventScroll:true});
+    });
+    if(picks.length>current){
+      b.disabled=true;
+      if(i===key){b.className='right';b.textContent='✓ '+answer}
+      else if(i===picks[current]){b.className='wrong';b.textContent='× '+answer}
+    }
+  });
+  if(picks.length>current) $('feedback').textContent=(picks[current]===key?'Correct! ':'The answer is '+answers[key]+'. ')+why;
+}
+$('advance').onclick=()=>{current++;renderQuiz()};
+$('retry').onclick=()=>{current=0;picks.length=0;renderQuiz()};
+renderQuiz();
+document.querySelectorAll('.lesson a').forEach(link=>{link.target='_blank';link.rel='noopener'});
