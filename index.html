@@ -53,9 +53,13 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <p>Both <b>ABC</b> and <b>CBD</b> have three different letters in a row. The longest length is <b>3</b>.</p>
 <div class="board" id="letters"></div>
 <details><summary style="cursor:pointer"><b>How do we spot a repeated letter?</b></summary><p>Imagine writing down the letters in the window. When we reach the second B, we can see that B is already on our list. In Python, we use a <b>set</b> to keep track of these letters. This lets us check for a repeat without reading the whole window again.</p></details></section>
-<section><small>05 / PYTHON 3</small><h2>Read the implementation</h2>
+<section><small>05 / PYTHON 3</small><h2>Live Python</h2>
 <button id="first">Pair search</button> <button id="second">Window sum</button>
-<button id="copy">Copy code</button><pre id="code"></pre><strong id="output"></strong>
+<p id="task"></p>
+<textarea id="editor" aria-label="Python editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write your Python code here…" wrap="off"></textarea>
+<div class="actions"><button class="primary" id="run">▶ Run</button><button id="clear">Clear</button><small>Ctrl + Enter</small></div>
+<div class="result"><b>Output</b><pre id="output" aria-live="polite"></pre></div>
+<details id="reference"><summary>Reference solution</summary><pre id="code"></pre></details>
 </section>
 <section><small>06 / COMPLEXITY</small><h2>How much work?</h2>
 <p>For seven prices, checking every pair can take 21 sums. Moving inward takes at most six. For n items the limits are n(n − 1)/2 and n − 1. [1, 2]</p>
@@ -78,4 +82,4 @@ Fewer</button><nav></nav><button id="theme" aria-label="Toggle dark mode">☾</b
 <li><a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rolling.html">pandas · Series.rolling</a> — rolling calculations.</li></ol>
 <p>One question to take away — what can we safely discard, and what can we reuse?</p></section>
 </main><footer><button id="back">← Previous</button><span id="count"></span><progress max="10" value="1"></progress><button id="next">Next →</button></footer>
-<script src="app.js"></script></body></html>
+<script src="skulpt-source.js"></script><script src="app.js"></script></body></html>

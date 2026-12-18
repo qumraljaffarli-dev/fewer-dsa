@@ -192,21 +192,109 @@ slide();
 const letters=[...'ABCBD'];
 play('letters',[[0,0,'Start with A. Best length: 1.'],[0,1,'Add B. Best: 2.'],[0,2,'Add C. Best: 3.'],[0,3,'A second B enters. This window is invalid.'],[1,3,'Remove A. B still repeats.'],[2,3,'Remove the first B. CB is valid.'],[2,4,'Add D. CBD ties ABC. Best length: 3.']].map(([l,r,msg])=>diagram(letters,l,r,true)+msg));
 const examples=["def pair(a, target):\n    # Input must be sorted from low to high.\n    left, right = 0, len(a) - 1\n    while left < right:\n        total = a[left] + a[right]\n        if total == target:\n            return a[left], a[right]\n        if total < target:\n            left += 1  # Even the largest partner was too small.\n        else:\n            right -= 1  # Even the smallest partner was too large.\n    return None  # No two distinct positions remain.\n\nprint(pair([2, 4, 5, 7, 9, 12, 16], 14))", "def best_sum(a, k):\n    # Find the largest sum of k consecutive values.\n    if not 1 <= k <= len(a):\n        raise ValueError(\"Invalid window size\")\n    total = 0\n    for i in range(k):\n        total += a[i]\n    best = total  # The first window may be negative.\n    for i in range(k, len(a)):\n        total = total - a[i - k] + a[i]\n        best = max(best, total)\n    return best\n\nprint(best_sum([4, 2, 7, 1, 8, 3, 5], 3))"];
-function example(i){
-  $('code').innerHTML=examples[i].split('\n').map((line,index)=>{
-    const escaped=line.replaceAll('&','&amp;').replaceAll('<','&lt;');
-    return '<div><i>'+String(index+1).padStart(2,'0')+'</i>'+escaped.replace(/\b(def|while|if|return|else|for|in|not|raise|None|print|range|len|max)\b/g,'<b>$1</b>').replace(/#.*/,'<span>$&</span>')+'</div>';
-  }).join('');
-  $('copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(examples[i]);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy code',1300)}
-    catch{prompt('Copy this code',examples[i])}
-  };
-  $('output').textContent='Output → '+['(2, 12)','16'][i];
-  $('first').classList.toggle('active',!i);
-  $('second').classList.toggle('active',!!i);
+// Keep one draft and result for each exercise.
+const editor = $('editor');
+const drafts = ['', ''];
+const results = ['', ''];
+let selected = 0;
+const tasks = [
+  'Find two prices that add up to ₼14.',
+  'Find the highest total for three days in a row.'
+];
+
+function example(i) {
+  selected = i;
+  $('first').classList.toggle('active', i === 0);
+  $('second').classList.toggle('active', i === 1);
+  $('task').textContent = tasks[i];
+  editor.value = drafts[i];
+  $('output').textContent = results[i];
+  $('reference').open = false;
+  $('code').textContent = examples[i];
 }
-$('first').onclick=()=>example(0);
-$('second').onclick=()=>example(1);
+$('first').onclick = () => example(0);
+$('second').onclick = () => example(1);
+editor.oninput = () => {
+  drafts[selected] = editor.value;
+  results[selected] = $('output').textContent = '';
+};
+function indent(text, start = editor.selectionStart) {
+  editor.setRangeText(text, start, editor.selectionEnd, 'end');
+  editor.oninput();
+}
+editor.onkeydown = e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    $('run').click();
+  } else if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    indent('    ');
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const line = editor.value.slice(0, editor.selectionStart).split('\n').pop();
+    indent('\n' + line.match(/^ */)[0] + (line.trimEnd().endsWith(':') ? '    ' : ''));
+  } else if (e.key === 'Backspace' && editor.selectionStart === editor.selectionEnd) {
+    const line = editor.value.slice(0, editor.selectionStart).split('\n').pop();
+    if (/^ {4,}$/.test(line)) {
+      e.preventDefault();
+      indent('', editor.selectionStart - 4);
+    }
+  }
+};
+$('clear').onclick = () => {
+  editor.value = '';
+  editor.oninput();
+  editor.focus();
+};
+
+// Run Python in a separate worker so a loop cannot freeze the page.
+function pythonWorker() {
+  self.onmessage = async event => {
+    let output = '';
+    Sk.configure({
+      __future__: Sk.python3,
+      read: path => Sk.builtinFiles.files[path],
+      output: text => {
+        if (output.length + text.length > 8000) throw Error('Output limit reached.');
+        output += text;
+      }
+    });
+    try {
+      await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, event.data, true));
+      self.postMessage(output || 'No output. Use print() to display a result.');
+    } catch (error) {
+      self.postMessage(output + String(error));
+    }
+  };
+}
+$('run').onclick = () => {
+  const i = selected, source = editor.value;
+  if (!source.trim()) {
+    $('output').textContent = 'Write some Python first.';
+    editor.focus();
+    return;
+  }
+  let worker, url, timeout;
+  function finish(message) {
+    clearTimeout(timeout);
+    if (worker) worker.terminate();
+    if (url) URL.revokeObjectURL(url);
+    $('run').disabled = false;
+    if (drafts[i] === source) results[i] = message;
+    $('output').textContent = results[selected];
+  }
+  try {
+    $('run').disabled = true;
+    $('output').textContent = 'Running…';
+    const script = pythonRuntime + '\n;(' + pythonWorker.toString() + ')();';
+    url = URL.createObjectURL(new Blob([script], {type:'text/javascript'}));
+    worker = new Worker(url);
+    worker.onmessage = event => finish(event.data);
+    worker.onerror = e => finish(e.message+' '+e.lineno);
+    timeout = setTimeout(() => finish('Stopped after 4 seconds. Check your loop.'), 4000);
+    worker.postMessage(source);
+  } catch (error) { finish(String(error)); }
+};
 example(0);
 const questions=[
  ['The sorted pair sum is too small. What moves?',['R left','L right','Both'],1,'The left price already failed with its largest partner.'],
