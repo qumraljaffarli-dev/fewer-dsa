@@ -6,20 +6,18 @@ def pair(a, target):
         if total == target:
             return a[left], a[right]
         if total < target:
-            left += 1  # Even the largest partner was too small.
+            left += 1 
         else:
-            right -= 1  # Even the smallest partner was too large.
-    return None  # No two distinct positions remain.
-
+            right -= 1 
+    return None 
 
 def best_sum(a, k):
-    # Find the largest sum of k consecutive values.
     if not 1 <= k <= len(a):
         raise ValueError("Invalid window size")
     total = 0
     for i in range(k):
         total += a[i]
-    best = total  # The first window may be negative.
+    best = total  
     for i in range(k, len(a)):
         total = total - a[i - k] + a[i]
         best = max(best, total)
